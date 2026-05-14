@@ -1,11 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project Plan</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: #f5f5f5;
@@ -13,28 +19,33 @@
       line-height: 1.6;
       padding: 40px 20px;
     }
+
     .container {
       max-width: 960px;
       margin: 0 auto;
     }
+
     h1 {
       font-size: 28px;
       margin-bottom: 32px;
       color: #1a1a1a;
     }
+
     .version {
       background: #fff;
       border-radius: 12px;
       padding: 24px;
       margin-bottom: 24px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
+
     .version-header {
       display: flex;
       align-items: center;
       gap: 12px;
       margin-bottom: 16px;
     }
+
     .version-badge {
       font-size: 12px;
       font-weight: 600;
@@ -46,11 +57,13 @@
       color: #3730a3;
       white-space: nowrap;
     }
+
     .version-title {
       font-size: 18px;
       font-weight: 600;
       color: #1a1a1a;
     }
+
     .version-plan {
       background: #f8fafc;
       border-left: 3px solid #6366f1;
@@ -60,17 +73,20 @@
       font-size: 14px;
       color: #475569;
     }
+
     .version-plan strong {
       display: block;
       color: #334155;
       margin-bottom: 4px;
       font-size: 13px;
     }
+
     .features {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
+
     .feature {
       background: #fafafa;
       border: 1px solid #e5e5e5;
@@ -79,24 +95,29 @@
       font-size: 14px;
       transition: box-shadow 0.2s;
     }
+
     .feature:hover {
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
+
     .feature-title {
       font-weight: 500;
       margin-bottom: 4px;
       color: #1a1a1a;
     }
+
     .feature-desc {
       font-size: 13px;
       color: #666;
     }
+
     .feature-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-top: 10px;
     }
+
     .feature-tag {
       font-size: 11px;
       padding: 2px 8px;
@@ -104,23 +125,95 @@
       background: #e5e7eb;
       color: #374151;
     }
+
     .feature-status {
       font-size: 11px;
       font-weight: 500;
       padding: 2px 8px;
       border-radius: 4px;
     }
-    .feature-status.todo { background: #fef3c7; color: #92400e; }
-    .feature-status.doing { background: #dbeafe; color: #1e40af; }
-    .feature-status.done { background: #d1fae5; color: #065f46; }
+
+    .feature-status.todo {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .feature-status.doing {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .feature-status.done {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
     @media (max-width: 768px) {
-      .features { grid-template-columns: 1fr; }
+      .features {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <h1>Project Plan</h1>
+
+
+    <div class="version">
+      <div class="version-header">
+        <span class="version-badge">V1.1</span>
+        <span class="version-title">顶部导航栏（Navbar）</span>
+      </div>
+      <div class="version-plan">
+        <strong>实现方案</strong>
+        在网站顶部添加固定导航栏，作为品牌视觉锚点和项目聚合入口。采用 fixed 定位覆盖全站，左侧放 PRISM 品牌 Logo，右侧放置两个外链入口。入场动画采用 GSAP 从顶部滑入，滚动过 Hero 后背景渐变为
+        glass 毛玻璃效果，按钮 hover 带下划线展开动画。
+      </div>
+      <div class="features">
+        <div class="feature">
+          <div class="feature-title">Navbar 组件</div>
+          <div class="feature-desc">fixed 顶部定位、左侧 PRISM Logo、右侧 CodeVortex / Blog 外链按钮、新标签页打开</div>
+          <div class="feature-meta">
+            <span class="feature-tag">组件</span>
+            <span class="feature-status done">已完成</span>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">入场动画</div>
+          <div class="feature-desc">页面加载时 Navbar 从 y: -100% 滑入，duration 1.2s，ease power3.out，delay 0.3s</div>
+          <div class="feature-meta">
+            <span class="feature-tag">动效</span>
+            <span class="feature-status done">已完成</span>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">滚动响应背景</div>
+          <div class="feature-desc">向下滚动超过 Hero 区域后，背景从透明渐变为 glass（backdrop-blur + bg-white/[0.03] + 底部微边框）</div>
+          <div class="feature-meta">
+            <span class="feature-tag">动效</span>
+            <span class="feature-status done">已完成</span>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">Hover 交互</div>
+          <div class="feature-desc">链接文字颜色过渡 + 紫色下划线从左到右展开（scaleX: 0 -> 1，transform-origin: left）</div>
+          <div class="feature-meta">
+            <span class="feature-tag">交互</span>
+            <span class="feature-status done">已完成</span>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-title">全局集成</div>
+          <div class="feature-desc">Navbar 放入 layout.tsx 的 SmoothScrollProvider 内部，确保全站可见，层级低于 GlowCursor</div>
+          <div class="feature-meta">
+            <span class="feature-tag">基础</span>
+            <span class="feature-status done">已完成</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="version">
       <div class="version-header">
@@ -129,7 +222,8 @@
       </div>
       <div class="version-plan">
         <strong>实现方案</strong>
-        技术栈：Next.js 16 + React 19 + TypeScript + Tailwind v4 + GSAP + Lenis + split-type。设计定位：Dark Luxury / Cyber Minimal，3 秒内传达"这个人很强"的气场。全站以 GSAP 动效驱动，黑色科技系、极简但不空、电影级转场。采用静态导出部署。
+        技术栈：Next.js 16 + React 19 + TypeScript + Tailwind v4 + GSAP + Lenis + split-type。设计定位：Dark Luxury / Cyber
+        Minimal，3 秒内传达"这个人很强"的气场。全站以 GSAP 动效驱动，黑色科技系、极简但不空、电影级转场。采用静态导出部署。
       </div>
       <div class="features">
         <div class="feature">
@@ -206,7 +300,7 @@
         </div>
       </div>
     </div>
-
   </div>
 </body>
+
 </html>

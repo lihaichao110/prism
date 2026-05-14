@@ -61,7 +61,7 @@ export default function HeroSection() {
       {/* Content */}
       <div className="relative z-10 text-center px-4">
         <SplitText
-          text="YOUR NAME®"
+          text="Code by Intuition®"
           as="h1"
           className="text-5xl font-bold tracking-tighter text-white sm:text-6xl md:text-8xl lg:text-9xl"
           delay={0.5}
@@ -69,9 +69,9 @@ export default function HeroSection() {
         />
         <p
           ref={subtitleRef}
-          className="mt-6 text-base tracking-[0.3em] text-text-secondary uppercase sm:text-lg md:text-xl"
+          className="mt-6 text-base tracking-[0.1em] text-text-secondary uppercase sm:text-lg md:text-xl"
         >
-          Digital Experience Engineer
+          Exploring the intersection of creativity, AI, and modern interface design.
         </p>
       </div>
 

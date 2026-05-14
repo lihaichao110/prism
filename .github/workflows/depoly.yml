@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: 24.15.0
       - run: npm -v
+      - run: npm install
       - run: npm run build
 
       # 部署到服务器

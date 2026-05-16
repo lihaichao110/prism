@@ -52,7 +52,7 @@ export default function AboutSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden py-32"
+      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden"
     >
       <div className="relative z-10 mx-auto max-w-7xl px-6">
         <div ref={textRef} className="text-center">

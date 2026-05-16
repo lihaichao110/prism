@@ -109,7 +109,7 @@ export default function SkillsSection() {
           .forEach((st) => st.kill());
       };
     },
-    { scope: sectionRef }
+    { scope: sectionRef },
   );
 
   return (
@@ -132,7 +132,7 @@ export default function SkillsSection() {
           {skills.map((skill, i) => (
             <GlassCard
               key={i}
-              className="group relative flex min-h-0 w-[80vw] shrink-0 flex-col p-0 md:w-[400px] h-[50vh] md:h-[400px] noise-bg"
+              className="group relative flex min-h-0 w-[80vw] shrink-0 flex-col p-0 aspect-square md:w-[400px] md:aspect-square noise-bg"
             >
               {skill.image ? (
                 <div className="relative z-10 min-h-0 flex-1 basis-0">

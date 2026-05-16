@@ -24,6 +24,9 @@
     overflow-x: hidden;
     font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   }
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
   ::selection {
     background: rgba(124, 58, 237, 0.4);
     color: #FFFFFF;

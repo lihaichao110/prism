@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
+import personalImage from "@/assets/images/personal.png";
 
 export default function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -65,19 +67,22 @@ export default function AboutSection() {
 
         <div className="mt-20 grid gap-12 md:grid-cols-2 items-center">
           <div ref={imageRef} className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-            <div className="absolute inset-0 bg-gradient-to-br from-accent-purple/20 to-accent-blue/20" />
-            <div className="absolute inset-0 flex items-center justify-center text-text-secondary">
-              <span className="text-sm tracking-widest uppercase">[Your Image]</span>
-            </div>
+            <Image
+              src={personalImage}
+              alt="Personal"
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 50vw"
+            />
           </div>
 
           <div className="space-y-6">
             <p className="text-lg leading-relaxed text-text-secondary">
-              A passionate creator focused on crafting immersive digital experiences
-              that blend cutting-edge technology with refined aesthetics.
+              我们需要的不是快速找到答案的能力，而是不回避问题的态度。
+              在人工智能可以提供答案的时代，你还会继续问哪些问题？
             </p>
             <p className="text-lg leading-relaxed text-text-secondary">
-              Every pixel is intentional. Every animation tells a story.
+              永远没有正确的选择，要让选择变得正确。
             </p>
           </div>
         </div>

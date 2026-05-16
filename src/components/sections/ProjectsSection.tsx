@@ -3,23 +3,28 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
+import Image from "next/image";
 import GlassCard from "@/components/ui/GlassCard";
+import DocsImage from '@/assets/images/docs.png'
+import CodevortexImage from '@/assets/images/codevortex.png'
 
 const projects = [
   {
-    title: "Project Alpha",
-    desc: "Immersive e-commerce experience with 3D product visualization",
-    tag: "Web Design",
+    title: "CodeVortex",
+    desc: "面向企业数字化运营的综合管理解决方案，用于实现业务流程、数据资源与系统权限的高效统一管理。",
+    tag: "Web",
+    image: CodevortexImage
   },
   {
-    title: "Project Beta",
+    title: "Blog",
     desc: "Real-time data dashboard for enterprise analytics",
-    tag: "Dashboard",
+    tag: "Docs",
+    image: DocsImage
   },
   {
-    title: "Project Gamma",
+    title: "Agent Flow",
     desc: "Award-winning portfolio site with WebGL effects",
-    tag: "Creative",
+    tag: "Agent",
   },
 ];
 
@@ -66,11 +71,20 @@ export default function ProjectsSection() {
               key={i}
               className="project-card group cursor-pointer overflow-hidden p-0"
             >
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent-purple/10 to-accent-blue/10 transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 flex items-center justify-center text-text-secondary">
-                  <span className="text-xs tracking-widest uppercase">[Project Image]</span>
-                </div>
+              <div className="relative aspect-video overflow-hidden">
+                {project.image ? (
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-accent-purple/20 to-accent-blue/20 flex flex-col items-center justify-center gap-3">
+                    <span className="text-xs tracking-widest uppercase text-text-secondary">待上线</span>
+                    <span className="text-[10px] tracking-widest uppercase text-text-secondary/50">{project.tag}</span>
+                  </div>
+                )}
               </div>
               <div className="p-6">
                 <span className="text-xs text-accent-purple font-medium tracking-wider uppercase">

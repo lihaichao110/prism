@@ -1,11 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/gsap";
-import { ScrollTrigger } from "@/lib/gsap";
-import GlassCard from "@/components/ui/GlassCard";
 import reactVueImg from "@/assets/images/react-vue.png";
 import gsapImg from "@/assets/images/gsap.png";
 import viteImg from "@/assets/images/vite.png";
@@ -18,8 +14,7 @@ import uniappImg from "@/assets/images/uniapp.png";
 type Skill = {
   name: string;
   desc: string;
-  /** 卡片顶部配图（每卡最多一张） */
-  image?: StaticImageData;
+  image: StaticImageData;
 };
 
 const skills: Skill[] = [
@@ -65,103 +60,134 @@ const skills: Skill[] = [
   },
 ];
 
+function measureTrack(track: HTMLUListElement) {
+  const max = Math.max(0, track.scrollWidth - track.clientWidth);
+  const left = Math.min(max, Math.max(0, track.scrollLeft));
+  const cards = Array.from(track.children) as HTMLLIElement[];
+  // The last group stops at the track boundary, even when its final card sits past it.
+  const offsets = [...new Set(cards.map((card) => Math.min(card.offsetLeft, max)))];
+  const nearest = offsets.reduce((best, offset, index) => (
+    Math.abs(left - offset) < Math.abs(left - offsets[best]) ? index : best
+  ), 0);
+  return { cards, left, max, nearest, offsets };
+}
+
+const controlClass = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-workshop-line bg-workshop-panel text-xl text-amber-hover transition-colors hover:border-amber hover:bg-bg-secondary aria-disabled:cursor-default aria-disabled:text-text-secondary/55 aria-disabled:hover:border-workshop-line aria-disabled:hover:bg-workshop-panel";
+
 export default function SkillsSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLUListElement>(null);
+  const pendingIndex = useRef<number | null>(null);
+  const [range, setRange] = useState({ first: 1, last: 1, atStart: true, atEnd: false });
 
-  useGSAP(
-    () => {
-      if (!sectionRef.current || !trackRef.current) return;
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    let frame = 0;
 
-      const track = trackRef.current;
-      const sectionEl = sectionRef.current;
-
-      const getScrollDistance = () => {
-        const viewW = sectionEl.clientWidth;
-        const totalW = Math.max(track.scrollWidth, track.offsetWidth);
-        return Math.max(0, totalW - viewW);
+    function updateRange() {
+      frame = 0;
+      if (!track) return;
+      const { cards, left, max, nearest, offsets } = measureTrack(track);
+      const start = offsets[nearest];
+      const end = start + track.clientWidth;
+      // Measure a snapped position so the next card's preview does not enter the count.
+      const visible = cards.map((card, index) => ({ card, index: index + 1 })).filter(({ card }) => (
+        card.offsetLeft >= start - 1 && card.offsetLeft + card.offsetWidth <= end + 1
+      ));
+      const nextRange = {
+        first: visible[0]?.index ?? 1,
+        last: visible[visible.length - 1]?.index ?? 1,
+        atStart: left <= 1,
+        atEnd: max - left <= 1,
       };
+      if (pendingIndex.current !== null && Math.abs(left - offsets[pendingIndex.current]) <= 1) {
+        pendingIndex.current = null;
+      }
+      setRange((current) => (
+        current.first === nextRange.first && current.last === nextRange.last &&
+        current.atStart === nextRange.atStart && current.atEnd === nextRange.atEnd
+          ? current : nextRange
+      ));
+    }
 
-      gsap.to(track, {
-        x: () => -getScrollDistance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionEl,
-          start: "top top",
-          end: () => `+=${getScrollDistance()}`,
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateRange);
+    }
 
-      const ro = new ResizeObserver(() => {
-        ScrollTrigger.refresh();
-      });
-      ro.observe(track);
-      ro.observe(sectionEl);
+    const resizeObserver = new ResizeObserver(() => {
+      pendingIndex.current = null;
+      scheduleUpdate();
+    });
+    resizeObserver.observe(track);
+    track.addEventListener("scroll", scheduleUpdate, { passive: true });
+    updateRange();
 
-      return () => {
-        ro.disconnect();
-        ScrollTrigger.getAll()
-          .filter((st) => st.vars.trigger === sectionRef.current)
-          .forEach((st) => st.kill());
-      };
-    },
-    { scope: sectionRef },
-  );
+    return () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      track.removeEventListener("scroll", scheduleUpdate);
+    };
+  }, []);
+
+  function move(direction: -1 | 1) {
+    const track = trackRef.current;
+    if (!track) return;
+    const { offsets, left, nearest } = measureTrack(track);
+    const next = Math.max(0, Math.min(offsets.length - 1, (pendingIndex.current ?? nearest) + direction));
+    if (Math.abs(left - offsets[next]) <= 1 && pendingIndex.current === null) return;
+    pendingIndex.current = next;
+    track.scrollTo({ left: offsets[next] });
+  }
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative h-screen w-full overflow-hidden"
-    >
-      <div className="absolute top-24 left-6 md:left-24 z-10">
-        <p className="text-sm tracking-[0.3em] text-text-secondary uppercase">
-          Skills & Expertise
-        </p>
-        <div className="mt-4 h-px w-16 bg-gradient-to-r from-accent-purple to-transparent" />
-      </div>
-
-      <div
-        ref={trackRef}
-        className="flex h-full min-w-full w-max items-center pl-6 md:pl-24 pr-6 md:pr-24 will-change-transform"
-      >
-        <div className="flex shrink-0 gap-8">
-          {skills.map((skill, i) => (
-            <GlassCard
-              key={i}
-              className="group relative flex min-h-0 w-[80vw] shrink-0 flex-col p-0 aspect-square md:w-[400px] md:aspect-square noise-bg"
-            >
-              {skill.image ? (
-                <div className="relative z-10 min-h-0 flex-1 basis-0">
-                  <Image
-                    src={skill.image}
-                    alt={skill.name}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 80vw, 400px"
-                  />
-                </div>
-              ) : (
-                <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col">
-                  <div className="mt-auto shrink-0 px-6 pb-6 pt-6">
-                    <span className="text-xs text-text-secondary tracking-widest uppercase">
-                      0{i + 1}
-                    </span>
-                    <h3 className="mt-2 text-2xl md:text-3xl font-bold text-white">
-                      {skill.name}
-                    </h3>
-                    <p className="mt-3 text-sm text-text-secondary leading-relaxed">
-                      {skill.desc}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </GlassCard>
-          ))}
+    <section id="skills" tabIndex={-1} aria-labelledby="skills-title" className="workshop-section">
+      <div className="section-shell">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div>
+            <h2 id="skills-title" className="workshop-title">Skills &amp; Expertise</h2>
+            <div className="section-rule" aria-hidden="true" />
+          </div>
+          <div className="flex items-center gap-2">
+            <span role="status" className="mr-2 text-sm whitespace-nowrap text-text-secondary tabular-nums">
+              <span className="sr-only">Showing skills </span>
+              {range.first === range.last ? range.first : `${range.first}–${range.last}`} / {skills.length}
+            </span>
+            <button type="button" aria-label="Previous skill" aria-controls="skills-track" aria-disabled={range.atStart} tabIndex={range.atStart ? -1 : undefined} className={controlClass} onClick={() => { if (!range.atStart) move(-1); }}>
+              <span aria-hidden="true">←</span>
+            </button>
+            <button type="button" aria-label="Next skill" aria-controls="skills-track" aria-disabled={range.atEnd} tabIndex={range.atEnd ? -1 : undefined} className={controlClass} onClick={() => { if (!range.atEnd) move(1); }}>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
+
+        <ul
+          id="skills-track"
+          ref={trackRef}
+          tabIndex={0}
+          aria-label="Skill cards"
+          className="skills-track mt-6 rounded-[0.85rem] md:mt-9"
+          data-lenis-prevent-horizontal
+          onPointerDown={() => { pendingIndex.current = null; }}
+          onWheel={() => { pendingIndex.current = null; }}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            move(event.key === "ArrowRight" ? 1 : -1);
+          }}
+        >
+          {skills.map(({ name, image, desc }) => (
+            <li key={name} className="min-w-0 snap-start overflow-hidden rounded-[0.85rem] border border-workshop-line bg-workshop-panel">
+              <div className="relative m-2.5 aspect-square overflow-hidden rounded-lg bg-bg-secondary md:m-3">
+                <Image src={image} alt="" fill className="object-cover" sizes="(min-width: 1512px) 398px, (min-width: 1024px) 29vw, (min-width: 768px) 43vw, 78vw" />
+              </div>
+              <div className="px-4 pt-2 pb-5 md:px-5 md:pb-6">
+                <h3 className="font-serif text-2xl leading-tight md:text-3xl">{name}</h3>
+                <p lang="zh-CN" className="mt-2.5 text-sm leading-relaxed text-text-secondary md:text-base">{desc}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

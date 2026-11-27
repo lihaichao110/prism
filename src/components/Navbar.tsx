@@ -1,134 +1,178 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Link from "next/link";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/gsap";
+import { useEffect, useRef, useState } from "react";
+import { projectLinks } from "@/lib/projectLinks";
 
-const links = [
-  { label: "CodeVortex", href: "https://intra.lihaichao.cn/login" },
-  { label: "Blog", href: "https://blog.lihaichao.cn" },
+const sections = [
+  { id: "work", label: "Work" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "journey", label: "Journey" },
+] as const;
+
+const externalLinks = [
+  { label: "CodeVortex", href: projectLinks.codeVortex },
+  { label: "Blog", href: projectLinks.blog },
 ];
 
 export default function Navbar() {
-  const navRef = useRef<HTMLElement>(null);
-  const bgRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [currentSection, setCurrentSection] = useState<string | undefined>("top");
 
-  useGSAP(
-    () => {
-      if (!navRef.current) return;
+  useEffect(() => {
+    const elements = ["top", ...sections.map(({ id }) => id)]
+      .map((id) => document.getElementById(id));
+    let frame = 0;
 
-      // Entrance: slide down from above
-      gsap.fromTo(
-        navRef.current,
-        { y: "-100%" },
-        { y: "0%", duration: 1.2, ease: "power3.out", delay: 0.3 },
-      );
+    function updateCurrentSection() {
+      frame = 0;
+      // Use the same line for manual scrolling and links aligned below the fixed bar.
+      const readingLine = (barRef.current?.offsetHeight ?? 0) + 12;
+      const visibleSection = elements.find((element) => {
+        if (!element) return false;
+        const { top, bottom } = element.getBoundingClientRect();
+        return top <= readingLine && bottom > readingLine;
+      });
+      setCurrentSection(visibleSection?.id);
+    }
 
-      // Scroll: background becomes glass after passing hero
-      if (bgRef.current) {
-        gsap.fromTo(
-          bgRef.current,
-          { opacity: 0 },
-          {
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: document.body,
-              start: "100px top",
-              end: "400px top",
-              scrub: true,
-            },
-          },
-        );
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateCurrentSection);
+    }
+
+    function alignFragment(event?: Event) {
+      const id = window.location.hash.slice(1);
+      const target = elements.find((element) => element?.id === id);
+      const offset = id === "top" ? 0 : (barRef.current?.offsetHeight ?? 0);
+      // History may restore a pixel position saved before the 3D guide changed the page height.
+      if (target && Math.abs(target.getBoundingClientRect().top - offset) > 1) {
+        target.scrollIntoView({ block: "start" });
       }
-    },
-    { scope: navRef },
-  );
+      if (target && (event?.type === "hashchange" || document.activeElement === document.body)) {
+        target.focus({ preventScroll: true });
+      }
+      scheduleUpdate();
+    }
+
+    updateCurrentSection();
+    if (document.readyState === "complete") alignFragment();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("hashchange", alignFragment);
+    window.addEventListener("pageshow", alignFragment);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("hashchange", alignFragment);
+      window.removeEventListener("pageshow", alignFragment);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (event.matches) setMobileMenuOpen(false);
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setMobileMenuOpen(false);
+      menuButtonRef.current?.focus();
+    }
+
+    desktop.addEventListener("change", closeOnDesktop);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
+
+  function sectionLink({ id, label }: (typeof sections)[number]) {
+    return (
+      <a
+        key={id}
+        href={`#${id}`}
+        className="nav-link"
+        aria-current={currentSection === id ? "location" : undefined}
+        onClick={() => setMobileMenuOpen(false)}
+      >
+        {label}
+      </a>
+    );
+  }
+
+  function externalLink({ label, href }: (typeof externalLinks)[number], mobile = false) {
+    return (
+      <a
+        key={href}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="nav-link"
+        onClick={mobile ? () => {
+          setMobileMenuOpen(false);
+          menuButtonRef.current?.focus();
+        } : undefined}
+      >
+        {label}
+      </a>
+    );
+  }
+
+  const solid = mobileMenuOpen || currentSection !== "top";
 
   return (
-    <nav ref={navRef} className="fixed top-0 left-0 right-0 z-50 h-16 md:h-20">
-      {/* Glass background layer */}
-      <div
-        ref={bgRef}
-        className="absolute inset-0 opacity-0 glass border-b border-white/[0.06]"
-        aria-hidden="true"
-      />
+    <header className={`fixed inset-x-0 top-0 z-50 font-serif ${solid ? "border-b border-workshop-line bg-bg-secondary" : "bg-linear-to-b from-black/65 to-transparent"}`}>
+      <nav aria-label="Main navigation">
+        <div ref={barRef} className="section-shell flex h-(--site-header-height) items-center gap-5 lg:gap-8">
+          <a
+            href="#top"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-sm text-xl font-semibold tracking-[0.25em] hover:text-amber-hover md:text-2xl"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            PRISM
+          </a>
+          <span className="hidden h-px flex-1 bg-text-primary/30 lg:block" aria-hidden="true" />
 
-      <div className="relative z-10 flex h-full items-center justify-between px-6 md:pl-24 md:pr-24">
-        {/* Logo */}
-        <Link
-          href="/"
-          className="text-lg font-bold tracking-tight text-white md:text-xl"
-        >
-          PRISM
-        </Link>
+          <div className="hidden items-center gap-6 lg:flex">
+            {sections.map(sectionLink)}
+          </div>
+          <div className="hidden items-center gap-6 border-l border-workshop-line pl-8 lg:flex">
+            {externalLinks.map((link) => externalLink(link))}
+          </div>
 
-        {/* Desktop Links */}
-        <div className="hidden items-center gap-6 md:flex md:gap-8">
-          {links.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative text-sm tracking-wide text-text-secondary transition-colors duration-300 hover:text-white"
+          <div className="ml-auto flex items-center gap-4 lg:hidden">
+            {sectionLink(sections[0])}
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="relative grid size-11 shrink-0 place-items-center rounded-sm"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMobileMenuOpen((open) => !open)}
             >
-              {link.label}
-              <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent-purple transition-transform duration-300 group-hover:scale-x-100" />
-            </a>
-          ))}
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
-          aria-label={mobileMenuOpen ? "关闭菜单" : "打开菜单"}
-        >
-          <span
-            className={`block h-0.5 w-5 bg-white transition-all duration-300 ${
-              mobileMenuOpen ? "translate-y-2 rotate-45" : ""
-            }`}
-          />
-          <span
-            className={`block h-0.5 w-5 bg-white transition-all duration-300 ${
-              mobileMenuOpen ? "opacity-0" : ""
-            }`}
-          />
-          <span
-            className={`block h-0.5 w-5 bg-white transition-all duration-300 ${
-              mobileMenuOpen ? "-translate-y-2 -rotate-45" : ""
-            }`}
-          />
-        </button>
-
-        {/* Mobile Menu */}
-        <div
-          className={`absolute left-0 right-0 top-full border-b border-white/[0.06] glass md:hidden transition-all duration-300 ${
-            mobileMenuOpen
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 -translate-y-2 pointer-events-none"
-          }`}
-        >
-          <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-6">
-            {links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-base tracking-wide text-text-secondary transition-colors duration-300 hover:text-white"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
+              <span className={`col-start-1 row-start-1 h-px w-5 bg-current transition-transform ${mobileMenuOpen ? "rotate-45" : "-translate-y-0.75"}`} aria-hidden="true" />
+              <span className={`col-start-1 row-start-1 h-px w-5 bg-current transition-transform ${mobileMenuOpen ? "-rotate-45" : "translate-y-0.75"}`} aria-hidden="true" />
+            </button>
           </div>
         </div>
-      </div>
-    </nav>
+
+        <div id="mobile-menu" hidden={!mobileMenuOpen} className="max-h-[calc(100dvh-var(--site-header-height))] overflow-y-auto border-t border-workshop-line lg:hidden">
+          <div className="section-shell py-2">
+            {sections.slice(1).map((section) => <div key={section.id}>{sectionLink(section)}</div>)}
+            <div className="mt-1 border-t border-workshop-line pt-1">
+              {externalLinks.map((link) => <div key={link.href}>{externalLink(link, true)}</div>)}
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
   );
 }

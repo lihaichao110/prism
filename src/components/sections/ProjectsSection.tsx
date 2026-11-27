@@ -1,110 +1,66 @@
-"use client";
-
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/gsap";
 import Image from "next/image";
-import GlassCard from "@/components/ui/GlassCard";
+import { projectLinks } from "@/lib/projectLinks";
 import DocsImage from "@/assets/images/docs.png";
-import CodevortexImage from "@/assets/images/codevortex.png";
+import CodeVortexImage from "@/assets/images/codevortex.png";
 
 const projects = [
   {
+    id: "codevortex",
     title: "CodeVortex",
     desc: "面向企业数字化运营的综合管理解决方案，用于实现业务流程、数据资源与系统权限的高效统一管理。",
     tag: "Web",
-    image: CodevortexImage,
+    action: "Open project",
+    image: CodeVortexImage,
+    href: projectLinks.codeVortex,
   },
   {
+    id: "blog",
     title: "Blog",
-    desc: "Real-time data dashboard for enterprise analytics",
+    desc: "个人技术博客，记录开发笔记、技术探索与项目实践。",
     tag: "Docs",
+    action: "Read the blog",
     image: DocsImage,
-  },
-  {
-    title: "Agent Flow",
-    desc: "Award-winning portfolio site with WebGL effects",
-    tag: "Agent",
+    href: projectLinks.blog,
   },
 ];
 
 export default function ProjectsSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      if (!sectionRef.current) return;
-
-      const cards = sectionRef.current.querySelectorAll(".project-card");
-
-      cards.forEach((card) => {
-        gsap.fromTo(
-          card,
-          { y: 60, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 85%",
-              toggleActions: "play none none none",
-            },
-          },
-        );
-      });
-    },
-    { scope: sectionRef },
-  );
-
   return (
-    <section ref={sectionRef} className="relative w-full py-16 overflow-hidden">
-      <div className="absolute top-24 left-6 md:left-24 z-10">
-        <p className="text-sm tracking-[0.3em] text-text-secondary uppercase">
-          Selected Works
-        </p>
-        <div className="mt-4 h-px w-16 bg-gradient-to-r from-accent-purple to-transparent" />
-      </div>
+    <section id="work" tabIndex={-1} aria-labelledby="selected-works-title" className="workshop-section">
+      <div className="section-shell">
+        <h2 id="selected-works-title" className="workshop-title">Selected Works</h2>
+        <div className="section-rule" aria-hidden="true" />
 
-      <div className="pl-6 md:pl-24 pr-6 md:pr-24 pt-24 md:pt-32">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, i) => (
-            <GlassCard
-              key={i}
-              className="project-card group cursor-pointer overflow-hidden p-0 noise-bg"
+        <div className="mt-8 grid gap-5 md:mt-10 md:grid-cols-2 md:gap-7">
+          {projects.map(({ id, title, desc, tag, action, image, href }) => (
+            <a
+              key={id}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${title} (opens in a new tab)`}
+              aria-describedby={`${id}-description`}
+              className="group flex min-w-0 flex-col overflow-hidden rounded-[0.85rem] border border-workshop-line bg-workshop-panel transition-colors duration-200 hover:border-amber focus-visible:border-amber"
             >
-              <div className="relative aspect-video overflow-hidden">
-                {project.image ? (
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-accent-purple/20 to-accent-blue/20 flex flex-col items-center justify-center gap-3">
-                    <span className="text-xs tracking-widest uppercase text-text-secondary">
-                      待上线
-                    </span>
-                    <span className="text-[10px] tracking-widest uppercase text-text-secondary/50">
-                      {project.tag}
-                    </span>
-                  </div>
-                )}
+              <div className="relative aspect-[3024/1644] overflow-hidden border-b border-workshop-line bg-bg-secondary">
+                <Image
+                  src={image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1512px) 642px, (min-width: 768px) 44vw, 88vw"
+                  className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.025] motion-safe:group-focus-visible:scale-[1.025]"
+                />
               </div>
-              <div className="p-6">
-                <span className="text-xs text-text-secondary tracking-widest uppercase">
-                  0{i + 1}
+              <div className="flex flex-1 flex-col p-5 md:p-6">
+                <p className="text-sm text-text-secondary">{tag}</p>
+                <h3 className="mt-2 font-serif text-3xl leading-tight transition-colors group-hover:text-amber-hover group-focus-visible:text-amber-hover">{title}</h3>
+                <p id={`${id}-description`} lang="zh-CN" className="mt-3 mb-5 text-base leading-relaxed text-text-secondary">{desc}</p>
+                <span className="mt-auto flex items-center justify-between gap-3 border-t border-workshop-line pt-4 text-sm font-medium text-amber-hover" aria-hidden="true">
+                  {action}
+                  <span className="text-lg leading-none transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:translate-x-0.5 motion-safe:group-focus-visible:-translate-y-0.5">↗</span>
                 </span>
-                <h3 className="mt-2 text-2xl md:text-3xl font-bold text-white transition-colors group-hover:text-accent-purple">
-                  {project.title}
-                </h3>
-                <p className="mt-3 text-sm text-text-secondary leading-relaxed">
-                  {project.desc}
-                </p>
               </div>
-            </GlassCard>
+            </a>
           ))}
         </div>
       </div>

@@ -1,35 +1,144 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bg-primary: #050505;
-  --color-bg-secondary: #0B0B0B;
-  --color-accent-purple: #7C3AED;
-  --color-accent-blue: #00D9FF;
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #9CA3AF;
+  --color-bg-primary: var(--workshop-background);
+  --color-bg-secondary: #1c1510;
+  --color-workshop-panel: #242019;
+  --color-workshop-line: var(--workshop-line);
+  --color-workshop-ink: var(--workshop-ink);
+  --color-amber: var(--workshop-amber);
+  --color-amber-hover: var(--workshop-amber-hover);
+  --color-text-primary: var(--workshop-cream);
+  --color-text-secondary: #cdbdae;
 
+  --font-serif: var(--font-baskervville), Georgia, serif;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @layer base {
+  :root {
+    --workshop-background: #14100d;
+    --workshop-cream: #faebd4;
+    --workshop-amber: #f8a426;
+    --workshop-amber-hover: #ffc16a;
+    --workshop-ink: #221507;
+    --workshop-line: #513a28;
+    --site-gutter: clamp(1.25rem, 6.15vw, 8rem);
+    --site-header-height: 4rem;
+  }
+
+  @media (min-width: 48rem) {
+    :root {
+      --site-header-height: 5rem;
+    }
+  }
+
   html {
-    background-color: #050505;
-    color: #FFFFFF;
+    background: var(--workshop-background);
+    color: var(--workshop-cream);
     scroll-behavior: auto;
   }
+
   body {
-    background-color: #050505;
-    color: #FFFFFF;
-    overflow-x: hidden;
-    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+    /* Clip at the page edge without creating a scroll container for the sticky hero. */
+    overflow-x: clip;
   }
-  *, *::before, *::after {
-    box-sizing: border-box;
+
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--workshop-amber-hover);
+    outline-offset: 4px;
   }
+
   ::selection {
-    background: rgba(124, 58, 237, 0.4);
-    color: #FFFFFF;
+    background: var(--workshop-amber);
+    color: var(--workshop-ink);
+  }
+}
+
+@layer components {
+  .section-shell {
+    width: min(100% - 2 * var(--site-gutter), 82rem);
+    margin-inline: auto;
+  }
+
+  .workshop-section {
+    padding-block: clamp(3.75rem, 7vw, 7.25rem);
+    scroll-margin-top: var(--site-header-height);
+  }
+
+  .workshop-title {
+    color: var(--workshop-cream);
+    font-family: var(--font-baskervville), Georgia, serif;
+    font-size: clamp(2.375rem, 5.7vw, 5rem);
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .section-rule {
+    width: 3.25rem;
+    height: 1px;
+    margin-top: 1.2rem;
+    background: var(--workshop-amber);
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    width: fit-content;
+    border-radius: 0.2rem;
+    letter-spacing: 0.045em;
+    transition: color 180ms ease;
+  }
+
+  .nav-link::after {
+    position: absolute;
+    inset: auto 0 0.35rem;
+    height: 1px;
+    background: currentColor;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms ease;
+  }
+
+  .nav-link:is(:hover, :focus-visible, [aria-current="location"]) {
+    color: var(--workshop-amber-hover);
+  }
+
+  .nav-link:is(:focus-visible, [aria-current="location"])::after {
+    transform: scaleX(1);
+  }
+
+  .skills-track {
+    --skill-gap: clamp(0.875rem, 2.2vw, 1.5rem);
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100% - 2.75rem);
+    gap: var(--skill-gap);
+    overflow-x: auto;
+    padding-bottom: 0.85rem;
+    overscroll-behavior-inline: contain;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: #8d6340 var(--workshop-background);
+    scrollbar-width: thin;
+  }
+
+  @media (min-width: 48rem) {
+    .skills-track {
+      grid-auto-columns: calc((100% - var(--skill-gap)) / 2);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .skills-track {
+      grid-auto-columns: calc((100% - 2 * var(--skill-gap)) / 3);
+    }
   }
 }
 
@@ -39,32 +148,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@layer utilities {
-  .text-gradient {
-    background: linear-gradient(135deg, #7C3AED, #00D9FF);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .glass {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .noise-bg {
-    position: relative;
-  }
-  .noise-bg::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-    pointer-events: none;
-    opacity: 0.4;
-    z-index: 0;
   }
 }

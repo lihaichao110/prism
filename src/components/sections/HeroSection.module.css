@@ -1,0 +1,285 @@
+.hero {
+  position: relative;
+  color: var(--workshop-cream);
+  background: var(--workshop-background);
+  overflow-anchor: none;
+}
+
+.hero[data-interactive="true"]::after {
+  display: block;
+  height: clamp(360px, 72svh, 680px);
+  content: "";
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 530px;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.art,
+.poster,
+.room,
+.viewport,
+.controls,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+
+.art {
+  background: #100c09;
+  pointer-events: none;
+}
+
+.roomImage,
+.posterImage {
+  object-fit: cover;
+}
+
+.viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.leaves {
+  position: absolute;
+  bottom: 0;
+  left: -4%;
+  width: clamp(220px, 22vw, 390px);
+  height: auto;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.hero[data-over-desk] .leaves {
+  opacity: 0;
+}
+
+.poster {
+  pointer-events: none;
+  background: var(--workshop-background);
+  transition: opacity 360ms ease;
+}
+
+.hero[data-interactive="true"] .poster {
+  opacity: 0;
+}
+
+.shade {
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(4 9 19 / 30%), rgb(5 8 15 / 22%) 36%, transparent 65%),
+    linear-gradient(0deg, rgb(8 6 5 / 55%), transparent 16%, transparent 85%, rgb(8 6 5 / 22%));
+}
+
+.copy {
+  position: absolute;
+  z-index: 3;
+  top: 20.5%;
+  left: var(--site-gutter);
+  width: 48%;
+  pointer-events: none;
+  transition: opacity 200ms ease, visibility 200ms;
+}
+
+.hero[data-over-desk] .copy {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.title {
+  font-size: clamp(4.4rem, 9.2vw, 11rem);
+  line-height: 0.84;
+  letter-spacing: -0.046em;
+  font-weight: 400;
+}
+
+.title em {
+  display: block;
+  margin-top: 0.04em;
+  font-weight: 400;
+  color: var(--workshop-amber);
+  transform: scaleX(1.2);
+  transform-origin: left center;
+}
+
+.subtitle {
+  margin-top: clamp(1rem, 1.5vw, 1.65rem);
+  font-size: clamp(1.08rem, 1.73vw, 1.95rem);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.cta {
+  display: inline-flex;
+  min-height: 3.2rem;
+  align-items: center;
+  margin-top: clamp(1rem, 2.25vw, 2.4rem);
+  padding: 0.6rem clamp(1.12rem, 2.2vw, 2.2rem);
+  border-radius: 0.65rem;
+  background: var(--workshop-amber);
+  color: var(--workshop-ink);
+  font-size: clamp(1.1rem, 1.55vw, 1.55rem);
+  line-height: 1.2;
+  pointer-events: auto;
+  transition: background-color 180ms;
+}
+
+.cta:hover {
+  background: var(--workshop-amber-hover);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--workshop-cream);
+  outline-offset: 5px;
+}
+
+.controls {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.wake {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  background: transparent;
+  transition: border-color 180ms, box-shadow 180ms;
+}
+
+.wake[aria-pressed="false"] {
+  border-color: color-mix(in srgb, var(--workshop-amber-hover) 68%, transparent);
+  box-shadow: 0 0 13px rgb(248 164 38 / 24%);
+}
+
+.wake:hover,
+.wake:focus-visible {
+  border-color: var(--workshop-amber-hover);
+  box-shadow: 0 0 16px rgb(248 164 38 / 46%);
+}
+
+.wakeLabel {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 50%;
+  border: 1px solid var(--workshop-line);
+  border-radius: 0.35rem;
+  padding: 0.24rem 0.5rem;
+  background: var(--workshop-background);
+  color: var(--workshop-cream);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.wake[aria-pressed="true"] .wakeLabel {
+  display: none;
+}
+
+.wake:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.scrollHint {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(1.4rem, 5.2vh, 3.4rem);
+  left: 4.6%;
+  right: 4.6%;
+  width: fit-content;
+  min-height: 2.75rem;
+  padding-top: 0.85rem;
+  color: var(--workshop-cream);
+  font-size: clamp(1rem, 1.55vw, 1.6rem);
+  line-height: 1.25;
+}
+
+.stage::after {
+  position: absolute;
+  inset: auto 4.6% calc(clamp(1.4rem, 5.2vh, 3.4rem) + 2.75rem);
+  border-top: 1px solid rgb(250 235 212 / 54%);
+  content: "";
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .hero[data-interactive="true"]::after {
+    height: clamp(290px, 46svh, 440px);
+  }
+
+  .stage {
+    min-height: 600px;
+  }
+
+  .viewport {
+    top: 28%;
+  }
+
+  .leaves {
+    bottom: 4%;
+    left: -7%;
+    width: clamp(90px, 28vw, 135px);
+  }
+
+  .roomImage {
+    object-position: 64% center;
+  }
+
+  .shade {
+    background: linear-gradient(180deg, rgb(8 6 5 / 82%), rgb(8 6 5 / 38%) 34%, transparent 57%, transparent 83%, rgb(8 6 5 / 65%));
+  }
+
+  .copy {
+    top: clamp(5.6rem, 12svh, 7.5rem);
+    left: 6.2%;
+    width: 87.6%;
+  }
+
+  .title {
+    font-size: clamp(3.5rem, 13vw, 5.4rem);
+    line-height: 0.86;
+  }
+
+  .title em {
+    transform: scaleX(1.1);
+  }
+
+  .subtitle {
+    margin-top: 0.84rem;
+    max-width: 19rem;
+  }
+
+  .cta {
+    min-height: 2.8rem;
+  }
+
+  .scrollHint {
+    bottom: 0.75rem;
+    left: 6.2%;
+  }
+
+  .stage::after {
+    inset: auto 6.2% 3.5rem;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 768px) {
+  .title {
+    font-size: clamp(4rem, 17vh, 7.1rem);
+  }
+}

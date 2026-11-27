@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  turbopack: {
+    rules: {
+      "*.glb": { type: "asset" },
+    },
+  },
 };
 
 export default nextConfig;

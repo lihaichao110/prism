@@ -1,9 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/gsap";
-import { ScrollTrigger } from "@/lib/gsap";
+import { useEffect, useRef, useState } from "react";
 
 const timeline = [
   {
@@ -39,113 +36,60 @@ const timeline = [
 ];
 
 export default function TimelineSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  useGSAP(
-    () => {
-      if (!sectionRef.current) return;
+  useEffect(() => {
+    const entries = Array.from(listRef.current?.children ?? []);
+    let frame = 0;
 
-      const items = sectionRef.current.querySelectorAll(".timeline-item");
+    function updateYear() {
+      frame = 0;
+      // Highlight the latest year that has reached the reading area of the viewport.
+      const readingLine = Math.min(250, window.innerHeight * 0.38);
+      setActiveIndex(Math.max(0, entries.findLastIndex((entry) => entry.getBoundingClientRect().top <= readingLine)));
+    }
 
-      // Animate each item in
-      items.forEach((item, i) => {
-        gsap.fromTo(
-          item,
-          { x: i % 2 === 0 ? -60 : 60, opacity: 0 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: item,
-              start: "top 75%",
-              toggleActions: "play none none none",
-            },
-          },
-        );
-      });
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateYear);
+    }
 
-      // Progress line animation
-      if (progressRef.current) {
-        gsap.fromTo(
-          progressRef.current,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            transformOrigin: "top",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top center",
-              end: "bottom center",
-              scrub: true,
-            },
-          },
-        );
-      }
-
-      return () => {
-        ScrollTrigger.getAll()
-          .filter((st) => st.vars.trigger === sectionRef.current)
-          .forEach((st) => st.kill());
-      };
-    },
-    { scope: sectionRef },
-  );
+    updateYear();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
+  }, []);
 
   return (
-    <section ref={sectionRef} className="relative py-32 overflow-hidden">
-      <div className="absolute top-24 left-6 md:left-24 z-10">
-        <p className="text-sm tracking-[0.3em] text-text-secondary uppercase">
-          Journey
-        </p>
-        <div className="mt-4 h-px w-16 bg-gradient-to-r from-accent-purple to-transparent" />
-      </div>
-
-      <div className="mx-auto max-w-5xl pl-6 pr-6 pt-24 md:pl-24 md:pr-24 md:pt-32">
-        <div className="relative">
-          {/* Vertical line */}
-          <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-white/10 md:-translate-x-1/2" />
-          <div
-            ref={progressRef}
-            className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-accent-purple to-accent-blue md:-translate-x-1/2"
-          />
-
-          <div className="space-y-12 md:space-y-16">
-            {timeline.map((item, i) => (
-              <div
-                key={i}
-                className={`timeline-item relative flex items-start gap-4 md:gap-0 ${
-                  i % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
-                }`}
-              >
-                <div className="hidden md:block md:w-1/2 md:text-right md:px-12">
-                  <span className="text-4xl md:text-6xl font-bold text-white/40">
-                    {item.year}
-                  </span>
-                </div>
-
-                <div className="relative z-10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/20 bg-bg-primary md:absolute md:left-1/2 md:top-0 md:-translate-x-1/2">
-                  <div className="h-2 w-2 rounded-full bg-accent-purple" />
-                </div>
-
-                <div className="flex-1 md:w-1/2 md:px-12">
-                  <span className="text-2xl md:hidden font-bold text-white/40">
-                    {item.year}
-                  </span>
-                  <h3 className="mt-2 md:mt-0 text-lg md:text-xl font-bold text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 md:mt-2 text-sm text-text-secondary leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+    <section id="journey" tabIndex={-1} aria-labelledby="journey-title" className="workshop-section border-t border-workshop-line bg-bg-secondary">
+      <div className="section-shell grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-16">
+        <div>
+          <h2 id="journey-title" className="workshop-title">Journey</h2>
+          <div className="section-rule" aria-hidden="true" />
         </div>
+
+        <ol ref={listRef} className="[--timeline-gap:0.75rem] [--year-column:3rem] md:[--timeline-gap:1.5rem] md:[--year-column:5rem]">
+          {timeline.map(({ year, title, desc }, index) => (
+            <li
+              key={year}
+              data-active={index === activeIndex ? "true" : undefined}
+              className="group relative grid grid-cols-[var(--year-column)_0.75rem_minmax(0,1fr)] gap-x-(--timeline-gap) pt-5 before:absolute before:top-8 before:-bottom-8 before:left-[calc(var(--year-column)+var(--timeline-gap)+0.375rem)] before:w-px before:bg-workshop-line last:before:hidden md:pt-6 md:before:top-9 md:before:-bottom-9"
+            >
+              <time dateTime={year} className="font-serif text-[1.35rem] leading-none text-text-secondary transition-colors group-data-[active=true]:text-amber-hover md:text-[2rem]">
+                {year}
+              </time>
+              <span aria-hidden="true" className="relative mt-1.5 size-3 rounded-full border border-amber/55 bg-bg-secondary transition-colors group-data-[active=true]:bg-amber md:mt-2.5" />
+              <div lang="zh-CN" className="border-b border-workshop-line pb-5 group-last:border-b-0 group-last:pb-0 md:pb-6">
+                <h3 className="text-base font-medium leading-snug md:text-xl">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-text-secondary md:text-base">{desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

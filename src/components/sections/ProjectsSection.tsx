@@ -2,8 +2,19 @@ import Image from "next/image";
 import { projectLinks } from "@/lib/projectLinks";
 import DocsImage from "@/assets/images/docs.png";
 import CodeVortexImage from "@/assets/images/codevortex.png";
+import TazhiveImage from "@/assets/images/tazhive.webp";
 
+// 最新项目排在作品列表首位。
 const projects = [
+  {
+    id: "tazhive",
+    title: "泰智汇",
+    desc: "面向保险场景的 AI 对话助手，支持保险问答与方案浏览。",
+    tag: "AI",
+    action: "Open project",
+    image: TazhiveImage,
+    href: projectLinks.tazhive,
+  },
   {
     id: "codevortex",
     title: "CodeVortex",

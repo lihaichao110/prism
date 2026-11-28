@@ -11,6 +11,7 @@ const sections = [
 ] as const;
 
 const externalLinks = [
+  { label: "泰智汇", href: projectLinks.tazhive },
   { label: "CodeVortex", href: projectLinks.codeVortex },
   { label: "Blog", href: projectLinks.blog },
 ];
